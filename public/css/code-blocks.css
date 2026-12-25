@@ -1,0 +1,70 @@
+/* Fenced code uses a dark surface in both themes. */
+.message-text .code-block {
+    margin: 12px 0;
+    border: 1px solid #34443c;
+    border-radius: 10px;
+    background: #17211c;
+    color: #e8f1eb;
+    overflow: hidden;
+    direction: ltr;
+    text-align: left;
+    white-space: normal;
+}
+
+.message-text .code-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 4px 12px;
+    border-bottom: 1px solid #34443c;
+}
+
+.message-text .code-copy {
+    color: #c4d8cb;
+    padding: 5px 4px;
+}
+
+.message-text .code-copy:hover,
+.message-text .code-copy:focus-visible {
+    color: #fff;
+}
+
+.message-text .code-block pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    background: transparent;
+    color: #e8f1eb;
+    border-radius: 0;
+    white-space: pre;
+    overflow-wrap: normal;
+    line-height: 1.55;
+    tab-size: 4;
+}
+
+.message-text .code-block pre code {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-family: Consolas, "Liberation Mono", monospace;
+    white-space: inherit;
+}
+
+.message-text .code-block pre code :is(.token, [class^="hljs-"], [class*=" hljs-"]) {
+    background: transparent;
+    text-shadow: none;
+}
+
+.message-text .code-block :is(.token.comment, .token.prolog, .hljs-comment) { color: #a8b8ac; }
+.message-text .code-block :is(.token.string, .hljs-string) { color: #a8dfb5; }
+.message-text .code-block :is(.token.keyword, .hljs-keyword) { color: #c9b9ff; }
+.message-text .code-block :is(.token.number, .hljs-number) { color: #ffd49b; }
+.message-text .code-block :is(.token.function, .hljs-title) { color: #9edbff; }
+
+.dark .message-text > code,
+.dark .message-text :not(pre) > code {
+    background: #29382f;
+    color: #e8f1eb;
+}

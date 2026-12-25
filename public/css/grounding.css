@@ -1,0 +1,5 @@
+.conversation-link > a { display:flex; align-items:center; gap:9px; flex:1; min-width:0; }
+.grounding-details { margin-top:10px; font-size:13px; color:var(--muted); }
+.grounding-details ul { padding-inline-start:20px; margin:4px 0 10px; }
+.grounding-details a { color:var(--accent); text-decoration:underline; overflow-wrap:anywhere; }
+.search-suggestions { margin-top:8px; }

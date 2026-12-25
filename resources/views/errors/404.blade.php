@@ -1,0 +1,1 @@
+@extends('layouts.app') @section('title','Page not found') @section('content')<section class="not-found"><div class="eyebrow">ERROR / 404</div><h1>That page<br><em>isn't here.</em></h1><p>The page may have moved, or the link may be out of date.</p><a class="button primary" href="{{ route('home') }}">Back to home ↗</a></section>@endsection
