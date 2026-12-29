@@ -1,0 +1,46 @@
+.account-nav { display: inline-flex; align-items: center; gap: 8px; }
+.topbar .account-nav a { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; border-radius: 9px; padding: 8px 14px; font-size: 13px; font-weight: 600; }
+.topbar .account-signin { border: 1px solid #a5d3bd; color: #fff; }
+.topbar .account-signup { background: #fff; color: #174c43; border: 1px solid #fff; }
+.topbar .account-nav a:hover { box-shadow: 0 0 0 3px #a5d3bd66; }
+.account-page { min-height: 100vh; }
+.account-page > main { display: grid; place-items: center; padding: clamp(24px, 5vw, 72px) 16px; background: radial-gradient(ellipse at 20% 0%, #d6e9dc, transparent 55%), #eff4ef; }
+.account-card { width: min(100%, 460px); padding: clamp(22px, 5vw, 40px); border: 1px solid #d4e1d7; border-radius: 22px; background: #fff; color: #19362c; box-shadow: 0 18px 55px #183c261c; }
+.account-kicker { color: #49745b; font-size: 11px; font-weight: 700; letter-spacing: .15em; margin-bottom: 9px; }
+.account-card h1 { margin: 0; font-size: clamp(28px, 5vw, 38px); line-height: 1.15; letter-spacing: -.04em; }
+.account-description { color: #55685e; line-height: 1.55; margin: 10px 0 23px; font-size: 15px; }
+.account-form { display: grid; gap: 15px; }
+.account-fields { display: grid; gap: 15px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.account-form > label, .account-fields > label { display: grid; gap: 6px; font-weight: 600; font-size: 13px; }
+.account-form input:not([type=checkbox]) { width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid #cbd9cf; border-radius: 10px; background: #f9fbf9; color: #19362c; font: inherit; font-weight: 400; }
+.account-form input:focus-visible, .account-card a:focus-visible, .account-card button:focus-visible { outline: 2px solid #518566; outline-offset: 2px; }
+.account-options { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+.account-check { display: inline-flex; gap: 5px; align-items: center; }
+.account-card a:not(.account-google) { color: #276647; text-decoration: underline; text-underline-offset: 3px; }
+.account-submit, .account-google { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 44px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+.account-submit { background: #174c43; color: #fff; border: 1px solid #174c43; }
+.account-submit:hover { background: #226356; }
+.account-google { background: #fff; color: #24362c; border: 1px solid #cbd9cf; text-decoration: none; }
+.account-google:hover { background: #edf5ef; }
+.account-divider { display: flex; align-items: center; gap: 10px; color: #687c70; font-size: 12px; margin: 18px 0; }
+.account-divider::before, .account-divider::after { content: ''; height: 1px; flex: 1; background: #dce6de; }
+.account-switch { text-align: center; margin: 18px 0 0; font-size: 13px; }
+.account-signature { border-top: 1px solid #dce6de; margin-top: 23px; padding-top: 13px; text-align: center; color: #587263; font-size: 12px; font-style: italic; }
+.account-error, .account-status { padding: 10px 12px; border-radius: 9px; font-size: 13px; margin: 12px 0; }
+.account-error { background: #fff0ed; color: #8b3024; }
+.account-status { background: #e6f3e8; color: #235b38; }
+.dark.account-page > main { background: #151d19; }
+.dark .account-card { background: #202c25; color: #edf5ef; border-color: #405649; }
+.dark .account-description, .dark .account-kicker, .dark .account-signature { color: #b4cabc; }
+.dark .account-form input:not([type=checkbox]) { background: #18221c; color: #edf5ef; border-color: #405649; }
+.dark .account-card a:not(.account-google) { color: #b5ddc1; }
+@media (max-width: 620px) {
+    .topbar .account-nav { gap: 5px; }
+    .topbar .account-nav a { padding: 6px 8px; font-size: 11px; }
+    .account-page > main { padding: 20px 12px; }
+}
+@media (max-width: 440px) {
+    .topbar:has(.account-nav) .nav-cta { display: none; }
+    .topbar:has(.account-nav) .brand small { display: none; }
+    .topbar:has(.account-nav) nav { gap: 7px; }
+}

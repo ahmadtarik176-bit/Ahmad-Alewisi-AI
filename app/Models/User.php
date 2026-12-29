@@ -25,6 +25,7 @@ class User extends Authenticatable
         'is_admin',
         'is_blocked',
         'daily_limit',
+        'google_id',
     ];
 
     /**
@@ -35,6 +36,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'google_id',
     ];
 
     /**

@@ -10,10 +10,10 @@ use Tests\TestCase;
 class ChatApplicationTest extends TestCase
 {
  use RefreshDatabase;
- public function test_home_and_chat_pages_render():void{$this->get('/')->assertOk()->assertSee('What’s on your mind?')->assertDontSee('Sign in')->assertDontSee('Sign in to save your chats');$this->get('/chat')->assertOk()->assertSee('What’s on your mind?');}
- public function test_customer_can_start_without_an_account_and_registration_is_off_by_default():void
+ public function test_home_and_chat_pages_render():void{$this->get('/')->assertOk()->assertSee('What’s on your mind?')->assertSee('Sign in')->assertSee('Sign up');$this->get('/chat')->assertOk()->assertSee('What’s on your mind?');}
+ public function test_customer_can_start_without_an_account_and_register():void
  {
-  $this->get('/')->assertOk()->assertSee('chat-input')->assertDontSee('Create an account');$this->get('/register')->assertNotFound();
+  $this->get('/')->assertOk()->assertSee('chat-input');$this->get('/register')->assertOk()->assertSee('Continue with Google');
  }
  public function test_guest_can_chat_and_signature_is_added_once():void
  {
@@ -76,6 +76,29 @@ class ChatApplicationTest extends TestCase
  {
   $admin=User::factory()->create(['is_admin'=>true]);$secret='qa-gemini-key-not-for-public';$this->actingAs($admin)->put('/admin/settings',['model'=>'gemini-3.8-flash','system_prompt'=>'QA system prompt','max_tokens'=>512,'context_messages'=>10,'temperature'=>0.4,'signature_enabled'=>'1','ai_enabled'=>'1','guest_enabled'=>'1','registration_enabled'=>'1','gemini_api_key'=>$secret])->assertRedirect();
   $this->assertDatabaseHas('ai_settings',['key'=>'gemini_api_key','is_secret'=>true]);$this->assertNotSame($secret,\Illuminate\Support\Facades\DB::table('ai_settings')->where('key','gemini_api_key')->value('value'));$this->get('/admin/settings')->assertOk()->assertDontSee($secret);
+ }
+ public function test_attachments_are_validated_saved_and_sent_to_gemini():void
+ {
+  $fake=$this->fakeGemini('Reviewed.');
+  $file=\Illuminate\Http\UploadedFile::fake()->createWithContent('notes.txt','Example notes');
+  $response=$this->post('/chat',['message'=>'Summarize this','attachments'=>[$file]],['Accept'=>'application/json']);
+  $response->assertOk();
+  $this->assertDatabaseHas('message_attachments',['name'=>'notes.txt','mime'=>'text/plain']);
+  $parts=$fake->payload['contents'][0]['parts'];
+  $this->assertSame('Example notes',base64_decode($parts[1]['inlineData']['data']));
+  $id=$response->json('conversation_id');
+  $this->get('/chat?c='.$id)->assertOk()->assertSee('notes.txt');
+  $this->post('/chat',['message'=>'Explain further','conversation_id'=>$id],['Accept'=>'application/json'])->assertOk();
+  $this->assertSame('text/plain',$fake->payload['contents'][0]['parts'][1]['inlineData']['mimeType']);
+ }
+ public function test_attachment_count_size_and_type_are_limited():void
+ {
+  $this->fakeGemini('Unused');
+  $files=\Illuminate\Http\UploadedFile::fake();
+  $this->post('/chat',['message'=>'Test','attachments'=>array_fill(0,4,$files->create('a.pdf',1,'application/pdf'))],['Accept'=>'application/json'])->assertUnprocessable();
+  $this->post('/chat',['message'=>'Test','attachments'=>[$files->create('a.pdf',5121,'application/pdf')]],['Accept'=>'application/json'])->assertUnprocessable();
+  $this->post('/chat',['message'=>'Test','attachments'=>[$files->create('a.exe',1,'application/x-msdownload')]],['Accept'=>'application/json'])->assertUnprocessable();
+  $this->post('/chat',['message'=>'Test','attachments'=>array_fill(0,3,$files->create('a.pdf',4000,'application/pdf'))],['Accept'=>'application/json'])->assertUnprocessable();
  }
  private function fakeGemini(string $text, array $grounding = []): FakeGeminiService
  {

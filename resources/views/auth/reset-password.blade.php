@@ -1,1 +1,19 @@
-@extends('layouts.app') @section('title','Choose a new password') @section('content')<section class="auth-card"><div class="eyebrow">ACCOUNT RECOVERY</div><h1>Choose a new password</h1>@if($errors->any())<div class="error-text">{{ $errors->first() }}</div>@endif<form method="post" action="{{ route('password.update') }}">@csrf<input type="hidden" name="token" value="{{ $token }}"><label class="field">Email<input type="email" name="email" required autocomplete="email"></label><label class="field">New password<input type="password" name="password" required minlength="4" autocomplete="new-password"></label><label class="field">Confirm password<input type="password" name="password_confirmation" required autocomplete="new-password"></label><button class="button primary">Update password ↗</button></form></section>@endsection
+@extends('layouts.app')
+@section('title','Choose a new password')
+@section('page-class','account-page')
+@section('content')
+<section class="account-card">
+    <div class="account-kicker">ACCOUNT RECOVERY</div>
+    <h1>Choose a new password</h1>
+    @include('auth.partials.feedback')
+    <form method="post" action="{{ route('password.update') }}" class="account-form">
+        @csrf
+        <input type="hidden" name="token" value="{{ $token }}">
+        <label>Email address<input type="email" name="email" required autocomplete="email" value="{{ old('email',request('email')) }}"></label>
+        <label>New password<input type="password" name="password" required minlength="4" autocomplete="new-password"></label>
+        <label>Confirm password<input type="password" name="password_confirmation" required minlength="4" autocomplete="new-password"></label>
+        <button class="account-submit">Update password</button>
+    </form>
+    @include('auth.partials.signature')
+</section>
+@endsection

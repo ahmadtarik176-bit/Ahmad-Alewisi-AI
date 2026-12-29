@@ -76,14 +76,34 @@
    if(role==='assistant'){const container=el.querySelector('.message-content');const b=document.createElement('button');b.className='copy-btn';b.dataset.copy='';b.textContent='▢ Copy';copy(b,()=>content);container.append(b);addSources(container,data)}
    return el};
  const form=$('#chat-form'),input=$('#chat-input');
+ const picker=$('#attachment-input'),list=$('#attachment-list'),attachmentError=$('#attachment-error');
+ let attachments=[];
+ const showAttachmentError=message=>{if(!attachmentError)return;attachmentError.textContent=message;attachmentError.hidden=!message};
+ const renderAttachments=()=>{if(!list)return;list.replaceChildren();attachments.forEach((file,index)=>{
+   const chip=document.createElement('button');chip.type='button';chip.textContent=file.name+' ×';chip.setAttribute('aria-label','Remove '+file.name);
+   chip.addEventListener('click',()=>{attachments.splice(index,1);renderAttachments();showAttachmentError('')});list.append(chip);
+ })};
+ $('#attach-button')?.addEventListener('click',()=>picker.click());
+ picker?.addEventListener('change',()=>{
+   const next=[...attachments,...picker.files];picker.value='';
+   if(next.some(f=>!(/\.(jpe?g|png|webp|pdf|txt)$/i.test(f.name))||f.size>5*1024*1024)||next.length>3||next.reduce((n,f)=>n+f.size,0)>10*1024*1024){
+     showAttachmentError('Choose up to 3 JPG, PNG, WebP, PDF or TXT files, 5 MB each and 10 MB total.');return;
+   }
+   attachments=next;showAttachmentError('');renderAttachments();
+ });
+ const showSentAttachments=(element,files)=>{if(!files.length)return;const box=document.createElement('div');box.className='message-attachments';
+   files.forEach(file=>{const chip=document.createElement('span');chip.textContent=file.name;box.append(chip)});element.querySelector('.message-content').append(box);
+ };
  $$('.suggestions button').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent;input.focus()}));
  input?.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,190)+'px'});
  input?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
  form?.addEventListener('submit',async e=>{
-   e.preventDefault();const text=input.value.trim();if(!text||form.dataset.busy)return;
-   form.dataset.busy='1';const messages=$('#messages'),typing=$('#typing');messages.append(row('user',text));input.value='';input.style.height='auto';typing.classList.remove('hidden');scroll();
+   e.preventDefault();const text=input.value.trim();if((!text&&!attachments.length)||form.dataset.busy)return;
+   const sentFiles=[...attachments];form.dataset.busy='1';const messages=$('#messages'),typing=$('#typing');const userRow=row('user',text);showSentAttachments(userRow,sentFiles);messages.append(userRow);input.value='';input.style.height='auto';typing.classList.remove('hidden');scroll();
    const fd=new FormData();fd.append('message',text);if(form.dataset.conversation)fd.append('conversation_id',form.dataset.conversation);
-   try{const res=await fetch(form.dataset.endpoint,{method:'POST',headers:{'X-CSRF-TOKEN':csrf(),'Accept':'application/json'},body:fd});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||`Request failed (HTTP ${res.status})`);
+   sentFiles.forEach(file=>fd.append('attachments[]',file,file.name));
+   try{const res=await fetch(form.dataset.endpoint,{method:'POST',headers:{'X-CSRF-TOKEN':csrf(),'Accept':'application/json'},body:fd});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||data.message||`Request failed (HTTP ${res.status})`);
+     attachments=[];renderAttachments();showAttachmentError('');
      form.dataset.conversation=data.conversation_id;if(!new URL(location.href).searchParams.has('c'))history.replaceState({},'',`/chat?c=${data.conversation_id}`);messages.append(row('assistant',data.content,data));const h=$('.chat-top h1');if(h&&h.textContent==='What can I help you with?')h.textContent=data.title||'Conversation';
    }catch(err){messages.append(row('assistant',err.message));}finally{delete form.dataset.busy;typing.classList.add('hidden');scroll();input.focus()}
  });

@@ -111,4 +111,24 @@ Set `root` to the application's `public` directory, use `try_files $uri $uri/ /i
 
 ## Operational notes
 
+## Account registration and Google sign-in
+
+Run `php artisan migrate` after updating the project. Registration can be disabled again in Admin → Settings.
+
+For Google sign-in, create a **Web application** OAuth client in [Google Cloud Console](https://console.cloud.google.com/auth/clients). Configure the consent screen and add your Google account as a test user if the app is in testing mode. Add this authorized redirect URI for local development:
+
+`http://127.0.0.1:8000/auth/google/callback`
+
+Add the following to the project's local `.env` using the OAuth client credentials:
+
+```dotenv
+GOOGLE_CLIENT_ID=your-client-id
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_REDIRECT_URI=http://127.0.0.1:8000/auth/google/callback
+```
+
+Run `php artisan config:clear`, then start the app with `php artisan serve` and open `http://127.0.0.1:8000`. The redirect URI must match the Google Console entry exactly. Keep the client secret in `.env` and out of source control.
+
+An existing password account can connect Google from its profile after signing in. The app requires the Google email to match the profile email. Guest conversations in the current browser are moved to the account when the user signs in or registers.
+
 This repository provides a functional Laravel application source tree. A production host, MySQL database, mail service, Gemini API key, TLS certificate, backups, and deployment-specific web server configuration must be supplied by the operator. No real credentials are included.

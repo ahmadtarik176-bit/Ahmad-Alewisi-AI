@@ -35,7 +35,9 @@ class AIService
                 $contents[$last]['parts'][0]['text'] .= "\n\n".$text;
             } else {
                 $contents[] = ['role' => $role, 'parts' => [['text' => $text]]];
+                $last = array_key_last($contents);
             }
+            if ($role === 'user') foreach ($message['media'] ?? [] as $part) $contents[$last]['parts'][] = $part;
         }
         if (!$contents) throw new RuntimeException('There is no conversation content to send to Gemini.');
 

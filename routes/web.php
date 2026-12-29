@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
@@ -20,14 +21,17 @@ Route::post('/chat/{conversation}/messages/{message}/refresh-sources', [ChatCont
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('google.redirect');
     Route::get('/forgot-password', [PasswordController::class,'requestForm'])->name('password.request');
     Route::post('/forgot-password', [PasswordController::class,'send'])->name('password.email');
     Route::get('/reset-password/{token}', [PasswordController::class,'resetForm'])->name('password.reset');
     Route::post('/reset-password', [PasswordController::class,'reset'])->name('password.update');
 });
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1')->name('google.callback');
+Route::post('/profile/connect-google', [GoogleAuthController::class, 'link'])->middleware(['auth','throttle:20,1'])->name('google.link');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::get('/profile', [ProfileController::class,'edit'])->middleware('auth')->name('profile.edit');
 Route::put('/profile', [ProfileController::class,'update'])->middleware('auth')->name('profile.update');

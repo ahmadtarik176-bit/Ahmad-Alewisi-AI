@@ -43,6 +43,9 @@
                         <div class="message-avatar {{ $m->role === 'user' ? '' : 'assistant-avatar' }}">@if($m->role === 'user') You @else @include('partials.assistant-avatar') @endif</div>
                         <div class="message-content">
                             <div class="message-label">{{ $m->role === 'user' ? 'YOU' : 'AHMAD ALEWISI AI' }}</div>
+                            @if($m->role === 'user' && $m->attachments->isNotEmpty())
+                                <div class="message-attachments">@foreach($m->attachments as $attachment)<span>{{ $attachment->name }}</span>@endforeach</div>
+                            @endif
                             @if($m->grounded_at)
                                 <div class="message-text" data-content>Refresh this answer to retrieve its web sources.</div>
                                 <button class="copy-btn" data-refresh-sources data-url="{{ route('chat.refresh-sources',[$active,$m->id]) }}">Refresh answer & sources</button>
@@ -65,8 +68,15 @@
         <div class="composer-wrap">
             <div class="typing hidden" id="typing" role="status"><span></span><span></span><span></span> Ahmad Alewisi Thinking</div>
             <form id="chat-form" class="composer" data-endpoint="{{ route('chat.send') }}" data-conversation="{{ $active?->id }}">
-                <textarea id="chat-input" name="message" rows="1" maxlength="12000" placeholder="Message Ahmad Alewisi AI…" required></textarea>
+                <textarea id="chat-input" name="message" rows="1" maxlength="12000" placeholder="Message Ahmad Alewisi AI…"></textarea>
                 <button class="send-btn" type="submit" aria-label="Send message">↑</button>
+                <div class="attachment-controls">
+                    <button type="button" class="attach-btn" id="attach-button" aria-label="Attach files">＋ Attach files</button>
+                    <input type="file" id="attachment-input" accept=".jpg,.jpeg,.png,.webp,.pdf,.txt" multiple hidden>
+                    <span class="attachment-hint">Up to 3 files · 5 MB each · 10 MB total</span>
+                </div>
+                <div id="attachment-list" class="message-attachments" aria-live="polite"></div>
+                <div id="attachment-error" class="attachment-error" role="alert" hidden></div>
                 <div class="composer-tools"><span>↵ Enter to send · Shift + ↵ for a new line</span><span>AI can make mistakes. Check important information.</span></div>
             </form>
         </div>
@@ -79,6 +89,7 @@
 @endsection
 @push('scripts')
     <link rel="stylesheet" href="{{ asset('css/avatars.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/attachments.css') }}">
     <link rel="stylesheet" href="{{ asset('css/code-blocks.css') }}">
     <link rel="stylesheet" href="{{ asset('css/grounding.css') }}">
 @endpush

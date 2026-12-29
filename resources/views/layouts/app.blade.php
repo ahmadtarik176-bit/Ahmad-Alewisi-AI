@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/ui-updates.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/account.css') }}">
     <script defer src="{{ asset('js/app.js') }}"></script>
 </head>
 <body class="@yield('page-class')">
@@ -22,6 +23,11 @@
                 <a href="{{ route('profile.edit') }}">{{ auth()->user()->name }}</a>
                 @if(auth()->user()->is_admin)<a href="{{ route('admin.index') }}">Admin</a>@endif
                 <form method="post" action="{{ route('logout') }}" class="inline">@csrf<button class="link-btn">Log out</button></form>
+            @else
+                <span class="account-nav">
+                    <a class="account-signin" href="{{ route('login') }}">Sign in</a>
+                    <a class="account-signup" href="{{ route('register') }}">Sign up</a>
+                </span>
             @endauth
             <button class="theme-toggle" aria-label="Toggle theme">◐</button>
         </nav>
